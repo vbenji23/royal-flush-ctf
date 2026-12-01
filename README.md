@@ -1,3 +1,5 @@
+bienvenue au casino le liens du ctf  https://vbenji23.github.io/royal-flush-ctf/
+
 # ♠ Opération Royal Flush — CTF narratif
 
 Un CTF en **6 chapitres** où tu joues le hacker d'une équipe qui braque le casino fictif *Le Grand Azur*. Chaque flag débloque le chapitre suivant de l'histoire.
