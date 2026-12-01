@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 1 — Le croupier bavard</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .pane { display: none; } .pane.on { display: block; }
+  .site { background: #f6f1e4; color: #2a2418; border-radius: 0 12px 12px 12px; padding: 0; overflow: hidden; }
+  .site nav { background: #12301f; color: #e9d48a; padding: 14px 22px; font-family: "Playfair Display", serif; font-size: 22px; }
+  .site .in { padding: 22px; }
+  .site h2 { color: #12301f; margin-top: 0; }
+  .staff { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .staff div { background: #fff; border: 1px solid #e0d6bd; border-radius: 8px; padding: 12px; font-size: 14px; }
+  .staff b { display: block; color: #12301f; }
+  .pix { background: #fafafa; color: #222; border-radius: 0 12px 12px 12px; padding: 0; max-width: 560px; }
+  .pix .head { display: flex; gap: 14px; align-items: center; padding: 18px; border-bottom: 1px solid #ddd; }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px; }
+  .post { padding: 14px 18px; border-bottom: 1px solid #eee; }
+  .post .img { height: 160px; border-radius: 8px; display: grid; place-items: center; font-size: 60px; margin-bottom: 8px; }
+  .post small { color: #888; }
+  .post .com { font-size: 14px; color: #555; margin-top: 6px; padding-left: 10px; border-left: 2px solid #eee; }
+  .portal { max-width: 420px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 1 · Le croupier bavard</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>Lucas Ferrand, croupier au Grand Azur. Un garçon gentil qui publie toute sa vie sur Pixgram. Le portail employé du casino, lui, est accessible depuis Internet. Trouve son identifiant et son mot de passe.</p>
+    <div class="mission">🎯 <b>Objectif :</b> te connecter au portail employé avec le compte de Lucas.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-p="site">🌐 grandazur.casino</button>
+    <button data-p="pix">📷 Pixgram · @lucas_croupier</button>
+    <button data-p="portal">🔐 Portail employé</button>
+  </div>
+
+  <div class="pane on site" id="site">
+    <nav>♠ Casino Le Grand Azur — Port-Azur</nav>
+    <div class="in">
+      <h2>Notre maison</h2>
+      <p>Fondé en 1962 par <b>Auguste Valmont</b>, le Grand Azur est le plus ancien casino de la côte. Aujourd'hui dirigé par sa petite-fille, Hélène Valmont, il accueille chaque année le Grand Tournoi d'hiver.</p>
+      <h2>L'équipe</h2>
+      <div class="staff">
+        <div><b>Hélène Valmont</b>Directrice générale</div>
+        <div><b>Marc Delorme</b>Chef de la sécurité</div>
+        <div><b>Paul Ricard-Simon</b>Responsable informatique</div>
+        <div><b>Lucas Ferrand</b>Croupier, black-jack</div>
+      </div>
+      <h2 style="margin-top:22px">Contact & recrutement</h2>
+      <p>Une question pour un membre de l'équipe ? Écrivez-lui directement : les adresses suivent le format <code>prenom.nom@grandazur.casino</code>.<br>
+      Nos employés accèdent à leur planning via le <i>Portail employé</i> avec leur identifiant de messagerie (la partie avant le @).</p>
+    </div>
+  </div>
+
+  <div class="pane pix" id="pix">
+    <div class="head"><div class="avatar">LF</div><div><b>@lucas_croupier</b><br><small>Lucas · Croupier au Grand Azur 🃏 · Port-Azur · 3 publications</small></div></div>
+    <div class="post">
+      <div class="img" style="background:#ffe9c7">🐶🎂</div>
+      <b>@lucas_croupier</b> 5 ans aujourd'hui pour mon meilleur pote <b>Pacha</b> ! Le plus beau des bergers australiens 💙<br>
+      <small>14 août 2025 · ❤️ 48</small>
+      <div class="com"><b>@ines.mrl</b> trop mignon !! bisous à Pacha</div>
+    </div>
+    <div class="post">
+      <div class="img" style="background:#dfe8ff">🥳🍾</div>
+      <b>@lucas_croupier</b> Trente ans aujourd'hui !! Merci à toute l'équipe du casino pour la surprise après le service 🃏<br>
+      <small>12 mars 2025 · ❤️ 112</small>
+      <div class="com"><b>@theo_barman</b> la tournée était pour moi, joyeux anniv frérot</div>
+    </div>
+    <div class="post">
+      <div class="img" style="background:#e3f5e3">🤦‍♂️🔑</div>
+      <b>@lucas_croupier</b> Encore bloqué sur le portail du taf… Bon, maintenant c'est simple : le nom de mon chien + mon année de naissance, tout en minuscules. Impossible d'oublier 😅<br>
+      <small>2 novembre 2025 · ❤️ 9</small>
+      <div class="com"><b>@paul.it</b> Lucas… on en a parlé en formation 😑</div>
+    </div>
+  </div>
+
+  <div class="pane" id="portal">
+    <div class="card portal">
+      <h2 style="margin-top:0">Portail employé</h2>
+      <p style="color:var(--mute);font-size:14px">Casino Le Grand Azur · accès réservé au personnel</p>
+      <label>Identifiant</label><input id="u" autocomplete="off" placeholder="prenom.nom">
+      <label>Mot de passe</label><input id="p" type="password">
+      <div style="margin-top:14px"><button class="btn gold" id="go">Se connecter</button></div>
+      <div class="msg" id="msg"></div>
+      <div id="out"></div>
+    </div>
+  </div>
+
+  <details class="hint"><summary>Indice 1</summary>Le site du casino t'explique le format des identifiants.</details>
+  <details class="hint"><summary>Indice 2</summary>La date d'une publication + ce qu'elle célèbre = une année de naissance.</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
+});
+let tries = 0;
+async function login() {
+  const u = document.getElementById("u").value.trim().toLowerCase();
+  const p = document.getElementById("p").value.trim();
+  const m = document.getElementById("msg");
+  const flag = await RF.open(RFDATA.c1, u + ":" + p);
+  if (flag) {
+    m.className = "msg ok"; m.textContent = "Bienvenue, Lucas. Ton planning de la semaine est disponible.";
+    RF.set("rf_portal", "lucas.ferrand");
+    RF.showFlag(document.getElementById("out"), flag);
+  } else {
+    tries++; m.className = "msg err";
+    m.textContent = u.includes("@") ? "Utilise seulement la partie avant le @." : `Identifiant ou mot de passe incorrect (${tries}).`;
+  }
+}
+document.getElementById("go").onclick = login;
+document.getElementById("p").onkeydown = e => { if (e.key === "Enter") login(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opération Royal Flush — CTF</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .hero { text-align: center; padding: 40px 10px 10px; }
+  .hero h1 { font-size: clamp(36px, 7vw, 64px); margin: 0; color: var(--gold); text-shadow: 0 0 30px #d4af3744; }
+  .hero p { color: var(--mute); max-width: 640px; margin: 10px auto; }
+  .cards { font-size: 40px; letter-spacing: 6px; }
+  .bar { height: 8px; background: #22272e; border-radius: 99px; overflow: hidden; margin: 8px 0 0; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width .5s; }
+  .chapter { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; }
+  .chapter .num { width: 56px; height: 76px; border-radius: 8px; background: #f5f0e1; color: #111; display: grid; place-items: center;
+    font-family: "Playfair Display", serif; font-size: 24px; font-weight: 800; box-shadow: 0 4px 14px #0008; }
+  .chapter.locked { opacity: .45; }
+  .chapter.locked .num { background: #2a2f36; color: #555; }
+  .chapter.done .num { background: var(--gold); }
+  .tag { display: inline-block; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; color: var(--mute); margin-right: 6px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .row input { flex: 1; min-width: 200px; }
+  #epilogue { display: none; border-color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="cards">🂡🂮🂭🂫🂪</div>
+    <h1>Opération Royal Flush</h1>
+    <p>Un CTF en six chapitres. Une équipe, une nuit, un casino. Le Grand Azur de Port-Azur cache dans son coffre la recette du plus gros tournoi de l'année. Toi, tu es le hacker de l'équipe.</p>
+  </div>
+
+  <div class="card brief">
+    <div class="who">Le Renard — chef d'équipe</div>
+    <p>Écoute bien, gamin. Le coffre du Grand Azur s'ouvre ce soir à 3 h. Entre nous et lui : un portail employé, des portes à badge, des caméras, un code qui change chaque nuit et un terminal de caisse. Chaque étape te donne un <b>flag</b> au format <code>RFLUSH{...}</code>. Rapporte-le ici et je t'envoie la suite.</p>
+    <p style="margin:0">Aucun outil spécial : ton navigateur, ses outils de développement (F12), un peu de jugeote. Pour la crypto, des sites comme CyberChef ou dCode peuvent aider.</p>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <small id="progtxt" style="color:var(--mute)"></small>
+  </div>
+
+  <div id="chapters"></div>
+
+  <div class="card brief" id="epilogue">
+    <div class="who">Épilogue — 3 h 17</div>
+    <p>Le coffre est vide, les caméras tournent toujours en boucle et le virement est parti. Dans le van, le Renard sourit en comptant les jetons… puis te tend une enveloppe.</p>
+    <p>« Je ne t'ai pas tout dit, gamin. Hélène Valmont m'a engagé. Le casino est assuré pour trois fois la valeur du coffre. Elle voulait un vrai braquage, avec de vraies traces. Les tiennes. »</p>
+    <p>Tu ouvres l'enveloppe : une clé USB et un billet d'avion. Sur la clé, un seul fichier : <code>logs_portail_employes.csv</code>, où ton passage n'apparaît plus. Tu avais pensé à effacer tes traces avant même qu'on te le demande.</p>
+    <p style="color:var(--gold2);margin-bottom:0"><b>Opération Royal Flush terminée. Bravo. 🂡</b></p>
+  </div>
+
+  <div style="text-align:center;margin-top:20px"><button class="btn small" id="reset">Réinitialiser la progression</button></div>
+  <footer>CTF pédagogique fictif. Le casino, les personnes et les systèmes sont inventés. Ne reproduis ces techniques que sur des cibles que tu as le droit de tester.</footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+const CH = [
+  { t: "Le croupier bavard", cat: "OSINT · Ingénierie sociale", lvl: "Facile", url: "ch1.html",
+    b: "Notre porte d'entrée : Lucas Ferrand, croupier, qui raconte sa vie en ligne. Trouve comment entrer dans le portail employé avec son compte." },
+  { t: "Le planning", cat: "Web · IDOR", lvl: "Facile", url: "ch2.html",
+    b: "Te voilà dans le portail. Le planning du personnel en dit plus qu'il ne devrait. Il me faut la fiche du chef de la sécurité." },
+  { t: "Le badge maître", cat: "RFID · Format binaire", lvl: "Moyen", url: "ch3.html",
+    b: "La porte du couloir du coffre n'accepte qu'un badge de niveau maître. On a le cloneur et le dump du badge de Lucas. À toi de forger le bon." },
+  { t: "Les caméras", cat: "Web · DevTools", lvl: "Moyen", url: "ch4.html",
+    b: "Le DVR VisioGuard filme le couloir. Entre dedans et mets les caméras en boucle pendant notre passage." },
+  { t: "Le coffre", cat: "Cryptographie classique", lvl: "Moyen", url: "ch5.html",
+    b: "La directrice a envoyé le code du coffre au gardien de nuit, chiffré. On a intercepté le message. Déchiffre-le et ouvre." },
+  { t: "La sortie", cat: "Web · Manipulation de session", lvl: "Difficile", url: "ch6.html",
+    b: "Les jetons, c'est lourd. Le terminal de caisse peut les convertir en virement… si tu es directeur. Débrouille-toi." }
+];
+const D = window.RFDATA;
+function solved() { try { return JSON.parse(RF.get("rf_solved") || "[]"); } catch (e) { return []; } }
+function render() {
+  const s = solved(), box = document.getElementById("chapters"); box.innerHTML = "";
+  CH.forEach((c, i) => {
+    const done = s.includes(i), open = i === 0 || s.includes(i - 1);
+    const el = document.createElement("div");
+    el.className = "card chapter" + (done ? " done" : open ? "" : " locked");
+    el.innerHTML = `<div class="num">${i + 1}</div><div>
+      <h2 style="margin:0 0 4px">${c.t}</h2>
+      <span class="tag">${c.cat}</span><span class="tag">${c.lvl}</span>
+      ${open ? `<p>${c.b}</p>` : `<p style="color:var(--mute)">🔒 Termine le chapitre ${i} pour lire le briefing.</p>`}
+      ${open && !done ? `<a class="btn gold" href="${c.url}">Commencer la mission</a>
+        <div class="row"><input id="f${i}" placeholder="RFLUSH{...}" autocomplete="off"><button class="btn" data-i="${i}">Valider le flag</button></div>
+        <div class="msg" id="m${i}"></div>` : ""}
+      ${done ? `<p style="color:var(--ok);margin:6px 0 0">✓ Chapitre terminé · <a href="${c.url}">revoir</a></p>` : ""}
+    </div>`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => check(+b.dataset.i));
+  box.querySelectorAll("input[id^=f]").forEach(inp => inp.onkeydown = e => { if (e.key === "Enter") check(+inp.id.slice(1)); });
+  document.getElementById("prog").style.width = (s.length / 6 * 100) + "%";
+  document.getElementById("progtxt").textContent = `${s.length} / 6 chapitres terminés`;
+  document.getElementById("epilogue").style.display = s.length === 6 ? "block" : "none";
+}
+async function check(i) {
+  const v = document.getElementById("f" + i).value.trim(), m = document.getElementById("m" + i);
+  if (await RF.hash(v) === D.flags[i]) {
+    const s = solved(); if (!s.includes(i)) s.push(i); RF.set("rf_solved", JSON.stringify(s));
+    render();
+    if (i < 5) document.querySelectorAll(".chapter")[i + 1].scrollIntoView({ behavior: "smooth", block: "center" });
+    else document.getElementById("epilogue").scrollIntoView({ behavior: "smooth" });
+  } else { m.className = "msg err"; m.textContent = "Ce n'est pas le bon flag. Le Renard fronce les sourcils."; }
+}
+{
+  const r = document.getElementById("reset"); let armed = false;
+  r.onclick = () => {
+    if (!armed) { armed = true; r.textContent = "Clique encore pour confirmer"; setTimeout(() => { armed = false; r.textContent = "Réinitialiser la progression"; }, 3000); return; }
+    ["rf_solved", "rf_session", "rf_portal"].forEach(RF.del); armed = false; r.textContent = "Réinitialiser la progression"; render();
+  };
+}
+render();
+</script>
+</body>
+</html>

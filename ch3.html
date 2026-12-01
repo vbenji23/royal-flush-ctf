@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 3 — Le badge maître</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .dump { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; font-family: "JetBrains Mono", monospace; text-align: center; font-size: 14px; }
+  .dump div { background: #0d1014; border: 1px solid var(--line); border-radius: 4px; padding: 6px 0; }
+  .dump .i { background: none; border: none; color: var(--mute); font-size: 11px; padding: 0; }
+  .z-uid { border-color: #4a90e2 !important; } .z-lvl { border-color: var(--red) !important; }
+  .z-dat { border-color: #555 !important; } .z-chk { border-color: var(--gold) !important; }
+  .legend span { display: inline-block; margin-right: 14px; font-size: 14px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+  .reader { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .led { width: 18px; height: 18px; border-radius: 50%; background: #333; box-shadow: inset 0 0 4px #000; }
+  .led.r { background: #e74c3c; box-shadow: 0 0 12px #e74c3c; } .led.g { background: #2ecc71; box-shadow: 0 0 12px #2ecc71; }
+  @media (max-width: 600px) { .dump { font-size: 11px; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 3 · Le badge maître</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>Lucas a « prêté » son badge à Théo le barman pendant une pause, et Théo me l'a passé deux minutes. J'ai lu son contenu avec le cloneur. Ce badge n'ouvre que la salle de jeu. Toi, tu vas réécrire une carte vierge pour qu'elle ressemble au badge de Delorme. Tu as son UID grâce au chapitre précédent.</p>
+    <div class="mission">🎯 <b>Objectif :</b> écrire une carte que la porte du couloir du coffre accepte.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Dump du badge de Lucas (bloc 4, 16 octets)</h3>
+    <div class="dump" id="dump"></div>
+    <div class="legend" style="margin-top:10px">
+      <span><i style="border-color:#4a90e2"></i>Octets 0-3 : UID</span>
+      <span><i style="border-color:var(--red)"></i>Octet 4 : niveau d'accès</span>
+      <span><i style="border-color:#555"></i>Octets 5-14 : site</span>
+      <span><i style="border-color:var(--gold)"></i>Octet 15 : contrôle</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">Notice du lecteur GAZ-Access v2</h3>
+      <ul style="font-size:15px">
+        <li><b>Niveaux d'accès :</b> <code>01</code> personnel de jeu · <code>0F</code> agent de sécurité · <code>FF</code> maître (toutes portes).</li>
+        <li><b>Zone site :</b> identifiant de l'établissement. Doit correspondre au casino.</li>
+        <li><b>Octet de contrôle :</b> le lecteur fait un <b>XOR</b> des octets 0 à 14. Le résultat doit être égal à l'octet 15, sinon la carte est rejetée.</li>
+        <li>Le lecteur de la porte du coffre ne connaît que les UID autorisés à y entrer.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Cloneur · écrire une carte vierge</h3>
+      <label>16 octets en hexadécimal (espaces ou « : » acceptés)</label>
+      <textarea id="hex" rows="3" class="mono" spellcheck="false"></textarea>
+      <div class="reader">
+        <button class="btn gold" id="go">Écrire et présenter au lecteur</button>
+        <div class="led" id="led"></div>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+  <div id="out"></div>
+
+  <details class="hint"><summary>Indice 1</summary>Pars du dump de Lucas : change l'UID, puis le niveau d'accès. Ne touche pas à la zone site.</details>
+  <details class="hint"><summary>Indice 2</summary>Après tes modifications, l'ancien octet de contrôle n'est plus valable. CyberChef sait faire un XOR, ou tu peux le calculer dans la console : <code>[0x4A,0x7F,...].reduce((a,b)=>a^b)</code>.</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+const LUCAS = "8E 21 5A 03 01 47 41 5A 55 52 2D 32 30 32 36 87".split(" ");
+const zone = i => i < 4 ? "z-uid" : i === 4 ? "z-lvl" : i < 15 ? "z-dat" : "z-chk";
+document.getElementById("dump").innerHTML =
+  LUCAS.map((_, i) => `<div class="i">${i}</div>`).join("") + LUCAS.map((b, i) => `<div class="${zone(i)}">${b}</div>`).join("");
+document.getElementById("hex").value = LUCAS.join(" ");
+const led = document.getElementById("led"), m = document.getElementById("msg");
+function fail(t) { led.className = "led r"; m.className = "msg err"; m.textContent = t; setTimeout(() => led.className = "led", 1200); }
+document.getElementById("go").onclick = async () => {
+  const raw = document.getElementById("hex").value.replace(/[\s:,]/g, "").toUpperCase();
+  if (!/^[0-9A-F]{32}$/.test(raw)) return fail("Il faut exactement 16 octets en hexadécimal (32 caractères).");
+  const b = raw.match(/../g).map(x => parseInt(x, 16));
+  const x = b.slice(0, 15).reduce((a, c) => a ^ c, 0);
+  if (x !== b[15]) return fail(`Bip bip : octet de contrôle invalide. Le lecteur rejette la carte.`);
+  if (raw.slice(10, 30) !== "47415A55522D32303236") return fail("Carte d'un autre établissement : zone site incorrecte.");
+  const uid = await RF.hash(raw.slice(0, 8));
+  if (uid === RFDATA.uidLucas) return fail("Porte du coffre : UID non autorisé (badge de Lucas Ferrand, personnel de jeu).");
+  if (uid !== RFDATA.uidChief) return fail("Porte du coffre : UID inconnu.");
+  if (b[4] !== 0xFF) return fail("UID reconnu (M. Delorme)… mais niveau d'accès insuffisant sur cette carte.");
+  const flag = await RF.open(RFDATA.c3, raw);
+  if (!flag) return fail("Erreur de lecture.");
+  led.className = "led g"; m.className = "msg ok"; m.textContent = "Clic. La porte du couloir du coffre s'ouvre. Bienvenue, M. Delorme.";
+  RF.showFlag(document.getElementById("out"), flag);
+};
+</script>
+</body>
+</html>

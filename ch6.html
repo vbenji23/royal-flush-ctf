@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 6 — La sortie</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .term { background: #0f1a14; border: 2px solid #2b4a3a; border-radius: 12px; padding: 20px; max-width: 620px; }
+  .term h2 { margin: 0; color: var(--gold); }
+  .who { font-size: 14px; color: var(--mute); }
+  .stack { font-size: 34px; letter-spacing: -6px; }
+  .fallback { display: none; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 6 · La sortie</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>Le coffre est ouvert : 2 000 000 en plaques et jetons. Impossible de sortir avec ça. Mais le terminal de caisse peut convertir les jetons en virement. Problème : on est connectés avec le compte de Lucas, plafonné à 500. Delorme l'a noté dans un ticket : ce terminal fait un peu trop confiance à ce qu'il trouve dans le navigateur.</p>
+    <div class="mission">🎯 <b>Objectif :</b> valider un virement de 2 000 000 jetons.</div>
+  </div>
+
+  <div class="term">
+    <h2>♠ Caisse centrale · Terminal 3</h2>
+    <div class="who" id="who">…</div>
+    <div class="stack" style="margin:14px 0">🪙🪙🪙🪙🪙🪙🪙🪙🪙🪙</div>
+    <label>Montant à convertir (jetons)</label><input id="amt" value="2000000" inputmode="numeric">
+    <label>IBAN de destination</label><input id="iban" value="CH93 0076 2011 6238 5295 7" class="mono">
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn gold" id="go">Valider le virement</button>
+      <button class="btn small" id="reload">↻ Recharger la session</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="fallback" id="fb">
+      <label>Ton navigateur bloque le stockage local. Jeton de session (débogage) :</label>
+      <textarea id="tok" rows="3" class="mono"></textarea>
+    </div>
+  </div>
+  <div id="out"></div>
+
+  <details class="hint"><summary>Indice 1</summary>F12 → onglet <i>Application</i> (Chrome) ou <i>Stockage</i> (Firefox) → <i>Local Storage</i>. Une clé porte un nom qui parle de session.</details>
+  <details class="hint"><summary>Indice 2</summary>La valeur est du JSON encodé en Base64. Décode-la, regarde les champs, modifie ce qui t'arrange, ré-encode.</details>
+  <details class="hint"><summary>Indice 3</summary>Quel rôle aurait le droit de faire un virement sans plafond ? Pense à la personne qui dirige le casino. Après modification, clique sur « Recharger la session ».</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+const DEFAULT = btoa(JSON.stringify({ user: "lucas.ferrand", role: "croupier", plafond: 500, terminal: 3 }));
+const hasStore = RF.storageOK();
+if (!hasStore) { document.getElementById("fb").style.display = "block"; document.getElementById("tok").value = DEFAULT; }
+if (!RF.get("rf_session")) RF.set("rf_session", DEFAULT);
+function session() {
+  const raw = hasStore ? RF.get("rf_session") : document.getElementById("tok").value.trim();
+  try { return JSON.parse(atob(raw)); } catch (e) { return null; }
+}
+function refresh() {
+  const s = session(), w = document.getElementById("who");
+  if (!s) { w.innerHTML = `<span style="color:#ff7b6b">Session illisible (Base64 ou JSON invalide).</span>`; return; }
+  const lim = s.role === "directeur" ? "illimité" : (s.plafond ?? 0).toLocaleString("fr-FR") + " jetons";
+  w.textContent = `Session : ${s.user} · rôle ${s.role} · plafond ${lim}`;
+}
+document.getElementById("reload").onclick = refresh;
+document.getElementById("go").onclick = async () => {
+  refresh();
+  const s = session(), m = document.getElementById("msg");
+  const amt = parseInt(document.getElementById("amt").value.replace(/\D/g, ""), 10) || 0;
+  if (!s) { m.className = "msg err"; m.textContent = "Session invalide."; return; }
+  if (amt < 2000000) { m.className = "msg err"; m.textContent = "Le Renard : « On repart avec TOUT, gamin. 2 000 000. »"; return; }
+  if (s.role !== "directeur") {
+    m.className = "msg err";
+    m.textContent = amt > (s.plafond ?? 0) ? `Refusé : plafond du rôle « ${s.role} » dépassé. Autorisation de la direction requise.` : "Refusé.";
+    return;
+  }
+  const flag = await RF.open(RFDATA.c6, "role=" + s.role);
+  if (!flag) { m.className = "msg err"; m.textContent = "Erreur terminal."; return; }
+  m.className = "msg ok"; m.textContent = "Virement de 2 000 000 jetons validé par la direction. Bonne nuit.";
+  RF.showFlag(document.getElementById("out"), flag);
+};
+refresh();
+</script>
+</body>
+</html>

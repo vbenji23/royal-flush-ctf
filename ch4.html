@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 4 — Les caméras</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .dvr { background: #0a0a0a; border: 1px solid #333; border-radius: 10px; padding: 18px; font-family: "JetBrains Mono", monospace; }
+  .dvr h2 { font-family: "JetBrains Mono", monospace; color: #7CFC9A; font-size: 18px; margin: 0 0 4px; }
+  .cams { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 14px; }
+  .cam { position: relative; aspect-ratio: 16/10; border-radius: 6px; overflow: hidden; background: #111; border: 1px solid #333; }
+  .cam .scene { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; filter: grayscale(1) contrast(1.2); }
+  .cam .noise { position: absolute; inset: 0; opacity: .12; background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px); animation: scan 6s linear infinite; }
+  .cam .lbl { position: absolute; left: 6px; top: 4px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000; }
+  .cam .ts { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: #fff; }
+  .cam .rec { position: absolute; right: 6px; top: 4px; font-size: 11px; color: #ff4d4d; animation: blink 1s steps(2) infinite; }
+  .cam .walker { position: absolute; bottom: 14%; font-size: 26px; animation: walk 7s linear infinite; filter: grayscale(1); }
+  .loop .walker { display: none; } .loop .rec { color: #f3d77a; }
+  @keyframes scan { to { background-position: 0 200px; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes walk { from { left: -10%; } to { left: 105%; } }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 4 · Les caméras</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>Le couloir du coffre est filmé par un vieux DVR VisioGuard 3000, accessible sur le réseau interne. D'après la fiche de Paul, l'informaticien, ce truc a un gros défaut. Connecte-toi, puis active la boucle vidéo : les caméras rejoueront les 10 dernières minutes vides pendant qu'on passe.</p>
+    <div class="mission">🎯 <b>Objectif :</b> entrer dans le DVR et activer le mode boucle.</div>
+  </div>
+
+  <div class="dvr" id="loginBox">
+    <h2>VisioGuard 3000 · v2.4.1</h2>
+    <div style="color:#777;font-size:13px">Enregistreur vidéo réseau · Casino Le Grand Azur</div>
+    <div style="max-width:360px;margin-top:16px">
+      <label>Utilisateur</label><input id="u" autocomplete="off">
+      <label>Mot de passe</label><input id="p" type="password">
+      <div style="margin-top:14px"><button class="btn" id="go">Connexion</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+
+  <div class="dvr hidden" id="panel">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center">
+      <div><h2>VisioGuard 3000 · Live</h2><span style="color:#777;font-size:13px">Session : admin</span></div>
+      <div>
+        <!-- Mode boucle : réservé au technicien de maintenance. Désactivé sur l'interface admin. -->
+        <button class="btn" id="loopBtn" disabled title="Réservé au technicien de maintenance">⟲ Mode boucle (maintenance)</button>
+      </div>
+    </div>
+    <div class="cams" id="cams"></div>
+    <div class="msg" id="msg2"></div>
+  </div>
+  <div id="out"></div>
+
+  <details class="hint"><summary>Indice 1</summary>Paul l'a écrit dans sa fiche : des identifiants de test traînent dans le code de la page de connexion. Ctrl+U ou F12 → Sources.</details>
+  <details class="hint"><summary>Indice 2</summary>La chaîne trouvée est encodée en Base64. Une fois décodée, elle a la forme <code>utilisateur:motdepasse</code>.</details>
+  <details class="hint"><summary>Indice 3</summary>Un bouton désactivé l'est seulement dans le HTML. Avec l'inspecteur (clic droit → Inspecter), tu peux retirer l'attribut <code>disabled</code>.</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+// VisioGuard login v2.4.1
+// TODO (Paul) : retirer le compte de test avant la mise en production !!!
+const _cfg = { fw: "2.4.1", vendor: "VisioGuard", testAccount: "YWRtaW46VmlzaW8yMDA5IQ==" };
+let creds = null;
+const CAMS = [["CAM 01 · Entrée", "🚪"], ["CAM 02 · Salle de jeu", "🎰"], ["CAM 03 · Couloir du coffre", "🚶"], ["CAM 04 · Coffre", "🔐"]];
+function clock() {
+  const d = new Date(); d.setHours(2, 51 + Math.floor(Date.now() / 60000) % 8);
+  return "2026-12-12 " + d.toTimeString().slice(0, 8);
+}
+function drawCams(loop) {
+  document.getElementById("cams").innerHTML = CAMS.map(([l, e], i) => `
+    <div class="cam ${loop ? "loop" : ""}"><div class="scene">${e}</div>
+    ${i === 2 ? `<div class="walker">🧍</div>` : ""}
+    <div class="noise"></div><div class="lbl">${l}</div><div class="rec">${loop ? "⟲ LOOP" : "● REC"}</div><div class="ts">${clock()}</div></div>`).join("");
+}
+document.getElementById("go").onclick = () => {
+  const u = document.getElementById("u").value.trim(), p = document.getElementById("p").value;
+  let ok = false; try { ok = btoa(u + ":" + p) === _cfg.testAccount; } catch (e) {}
+  if (!ok) { const m = document.getElementById("msg"); m.className = "msg err"; m.textContent = "Accès refusé."; return; }
+  creds = u + ":" + p;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("panel").classList.remove("hidden");
+  drawCams(false); setInterval(() => document.querySelectorAll(".ts").forEach(t => t.textContent = clock()), 1000);
+};
+document.getElementById("loopBtn").onclick = async () => {
+  const flag = creds && await RF.open(RFDATA.c4, creds);
+  const m = document.getElementById("msg2");
+  if (!flag) { m.className = "msg err"; m.textContent = "Session invalide."; return; }
+  drawCams(true);
+  m.className = "msg ok"; m.textContent = "Mode boucle actif : les 4 caméras rejouent les 10 dernières minutes.";
+  RF.showFlag(document.getElementById("out"), flag);
+};
+</script>
+</body>
+</html>

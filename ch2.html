@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 2 — Le planning</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .urlbar { font-family: "JetBrains Mono", monospace; font-size: 14px; background: #0d1014; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; color: var(--mute); word-break: break-all; }
+  .urlbar b { color: var(--gold2); }
+  .fiche h3 { margin: 0; }
+  .fiche ul { padding-left: 18px; }
+  .badge { display: inline-block; background: #1a170c; color: var(--gold2); border: 1px solid var(--gold); border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 2 · Le planning</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>Bien joué. Maintenant que tu es dans le portail avec le compte de Lucas, regarde comment il affiche les fiches de planning. Marc Delorme, le chef de la sécurité, a un badge qui ouvre tout. Il me faut sa fiche.</p>
+    <div class="mission">🎯 <b>Objectif :</b> afficher la fiche de Marc Delorme alors que tu es connecté en tant que Lucas.</div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0">Portail employé · Planning</h2>
+      <span class="badge">Connecté : lucas.ferrand</span>
+    </div>
+    <p style="font-size:14px;color:var(--mute)">Adresse de la page :</p>
+    <div class="urlbar" style="display:flex;align-items:center;gap:0"><span>ch2.html?employe=</span><input id="url" class="mono" style="border:none;background:none;padding:0;color:var(--gold2);font-weight:700;font-size:14px" spellcheck="false"></div>
+    <p style="font-size:13px;color:var(--mute);margin-top:6px">Le portail affiche la fiche demandée dans l'adresse. Tu peux modifier l'adresse (ici ou dans la barre de ton navigateur), puis appuyer sur Entrée.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card fiche" id="fiche"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Annuaire du personnel</h3>
+      <p style="font-size:14px;color:var(--mute)">Pour des raisons de confidentialité, seuls les noms sont affichés. Chaque employé ne peut consulter que sa propre fiche.</p>
+      <table><thead><tr><th>Nom</th><th>Service</th></tr></thead><tbody>
+        <tr><td>Hélène Valmont</td><td>Direction</td></tr>
+        <tr><td>Marc Delorme</td><td>Sécurité</td></tr>
+        <tr><td>Paul Ricard-Simon</td><td>Informatique</td></tr>
+        <tr><td>Yanis Bérard</td><td>Sécurité</td></tr>
+        <tr><td>Hugo Perrin</td><td>Vidéosurveillance</td></tr>
+        <tr><td>Inès Morel, Rémi Aubry, Nadia Chérif, Lucas Ferrand</td><td>Jeux</td></tr>
+        <tr><td>Chloé Garnier, Sofia Lemaire, Théo Marchand</td><td>Accueil, caisse, bar</td></tr>
+      </tbody></table>
+      <p style="font-size:13px;color:var(--mute)">Note RH : les comptes de la direction et des chefs de service ont été créés à l'ouverture du portail, avant ceux des équipes.</p>
+    </div>
+  </div>
+  <div id="out"></div>
+
+  <details class="hint"><summary>Indice 1</summary>Regarde bien le paramètre dans l'adresse de la page. Que se passe-t-il si tu changes le nombre ?</details>
+  <details class="hint"><summary>Indice 2</summary>Les identifiants sont des nombres qui se suivent. Les premiers comptes créés ont les plus petits numéros… à partir d'un nombre bien rond.</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+{
+const urlIn = document.getElementById("url");
+async function show(id) {
+  id = String(id).trim();
+  urlIn.value = id;
+  try { history.replaceState(null, "", "?employe=" + encodeURIComponent(id)); } catch (e) {}
+  document.getElementById("out").innerHTML = "";
+  const f = document.getElementById("fiche");
+  const blob = RFDATA.c2[await RF.hash("id:" + id)];
+  const txt = blob && await RF.open(blob, "emp-" + id);
+  if (!txt) { f.innerHTML = `<h3>Erreur 404</h3><p style="color:var(--mute)">Aucun employé avec l'identifiant <code>${RF.esc(id)}</code>.</p>`; return; }
+  const e = JSON.parse(txt);
+  f.innerHTML = `<span class="badge">Fiche n° ${e.id}</span>
+    <h3 style="margin-top:10px">${RF.esc(e.nom)}</h3><p style="margin:0;color:var(--mute)">${RF.esc(e.poste)}</p>
+    <p><b>Horaires :</b> ${RF.esc(e.horaires)}</p>
+    <b>Notes internes :</b><ul>${e.notes.map(n => `<li>${RF.esc(n)}</li>`).join("")}</ul>
+    ${e.id !== 1047 ? `<p style="color:#ff7b6b;font-size:13px">⚠ Le portail n'a pas vérifié que cette fiche t'appartient.</p>` : ""}`;
+  const m = e.notes.join(" ").match(/RFLUSH\{[^}]+\}/);
+  if (m) RF.showFlag(document.getElementById("out"), m[0]);
+}
+urlIn.onkeydown = e => { if (e.key === "Enter") show(urlIn.value); };
+let start = "1047";
+try { const q = new URLSearchParams(location.search); if (q.has("employe")) start = q.get("employe"); } catch (e) {}
+show(start);
+}
+</script>
+</body>
+</html>

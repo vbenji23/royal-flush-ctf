@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapitre 5 — Le coffre</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sms { background: #1b2230; border-radius: 14px; padding: 16px; max-width: 560px; }
+  .sms .from { font-size: 13px; color: var(--mute); }
+  .sms .bubble { background: #2b3a55; padding: 12px 14px; border-radius: 12px; margin-top: 8px; font-family: "JetBrains Mono", monospace; word-break: break-word; }
+  .vault { background: linear-gradient(145deg, #3a3f47, #1d2026); border-radius: 18px; padding: 22px; max-width: 320px; box-shadow: inset 0 0 0 4px #555, 0 10px 30px #000a; }
+  .screen { background: #0c1a10; color: #7CFC9A; font-family: "JetBrains Mono", monospace; font-size: 28px; letter-spacing: 8px; text-align: center; padding: 10px; border-radius: 6px; margin-bottom: 14px; min-height: 58px; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keys button { background: #2a2f36; color: var(--txt); border: 1px solid #444; border-radius: 8px; font: 600 20px Inter, sans-serif; padding: 12px 0; cursor: pointer; }
+  .keys button:active { background: #3a4049; }
+  .keys .ok { background: #1d4a33; } .keys .c { background: #4a1d1d; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">♠ Royal Flush</a><span class="chap">Chapitre 5 · Le coffre</span></header>
+<div class="wrap">
+  <div class="card brief">
+    <div class="who">Le Renard</div>
+    <p>On est devant la porte blindée. Le code change chaque nuit. Notre IMSI-catcher a intercepté ce SMS envoyé par la directrice au gardien il y a une heure. Ça ressemble à de la bouillie… mais toi, tu as peut-être déjà croisé un indice sur la façon dont elle chiffre ses messages.</p>
+    <div class="mission">🎯 <b>Objectif :</b> déchiffrer le message, puis taper le code sur le clavier du coffre. Attention : 3 erreurs et le clavier se bloque un moment.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">SMS intercepté · 01:58</h3>
+      <div class="sms">
+        <div class="from">De : +33 6 •• •• •• 12 (H. Valmont) → Gardien de nuit</div>
+        <div class="bubble" id="sms">BACPWRG, GE NARR WP CZRTEX KOFD QRMOE YGWG XNT DQDG MMOTE BRNA UY CINMME OQIK. GZ LP ZCGXU NFXZR IVRE. T.J.</div>
+      </div>
+      <p style="font-size:14px;color:var(--mute)">Remarque : la ponctuation et les espaces n'ont pas été chiffrés. La signature finale ressemble aux initiales de l'expéditrice…</p>
+    </div>
+    <div class="card" style="display:grid;place-items:center">
+      <div class="vault">
+        <div class="screen" id="scr">______</div>
+        <div class="keys" id="keys"></div>
+        <div class="msg" id="msg" style="text-align:center"></div>
+      </div>
+    </div>
+  </div>
+  <div id="out"></div>
+
+  <details class="hint"><summary>Indice 1</summary>Relis la fiche d'Hélène Valmont au chapitre 2 : elle dit quel chiffrement elle utilise et quelle est sa clé.</details>
+  <details class="hint"><summary>Indice 2</summary>Le fondateur du casino est nommé sur le site du chapitre 1. Chiffre de Vigenère : essaie dCode ou CyberChef (« Vigenère Decode »).</details>
+  <details class="hint"><summary>Indice 3</summary>Le code est écrit en toutes lettres dans le message. Transforme chaque mot en chiffre.</details>
+</div>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script>
+let code = "", fails = 0, lockedUntil = 0;
+const scr = document.getElementById("scr"), m = document.getElementById("msg");
+const K = ["1","2","3","4","5","6","7","8","9","C","0","OK"];
+document.getElementById("keys").innerHTML = K.map(k => `<button class="${k === "OK" ? "ok" : k === "C" ? "c" : ""}" data-k="${k}">${k}</button>`).join("");
+const show = () => scr.textContent = (code + "______").slice(0, 6);
+async function press(k) {
+  if (Date.now() < lockedUntil) { m.className = "msg err"; m.textContent = `Clavier bloqué (${Math.ceil((lockedUntil - Date.now()) / 1000)} s)`; return; }
+  if (k === "C") { code = ""; m.textContent = ""; return show(); }
+  if (k !== "OK") { if (code.length < 6) code += k; return show(); }
+  if (code.length !== 6) { m.className = "msg err"; m.textContent = "Le code fait 6 chiffres."; return; }
+  const flag = await RF.open(RFDATA.c5, code);
+  if (flag) {
+    scr.textContent = "OUVERT"; m.className = "msg ok"; m.textContent = "Clac… clac… clac. La porte pivote.";
+    RF.showFlag(document.getElementById("out"), flag);
+  } else {
+    fails++; code = ""; show(); m.className = "msg err";
+    if (fails % 3 === 0) { lockedUntil = Date.now() + 30000; m.textContent = "3 erreurs : clavier bloqué 30 s."; }
+    else m.textContent = "Code refusé.";
+  }
+}
+document.getElementById("keys").onclick = e => { const k = e.target.dataset.k; if (k) press(k); };
+document.addEventListener("keydown", e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Enter") press("OK"); else if (e.key === "Backspace") press("C"); });
+</script>
+</body>
+</html>
